@@ -1,0 +1,781 @@
+{
+  "entities": {
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Authorized admin account entry mapped by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Non-PII top-level user anchor document owned by a verified Firebase Auth user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "avatarFrameColor": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "customerId", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "PII-isolated customer profile containing phone, saved addresses (max 3), and linked bank account (max 1).",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "avatarFrameColor": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "otpVerified": {
+          "type": "boolean"
+        },
+        "termsAccepted": {
+          "type": "boolean"
+        },
+        "termsAcceptedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "registeredAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "addresses": {
+          "type": "array",
+          "description": "Bounded list of up to 3 saved delivery addresses."
+        },
+        "bankAccounts": {
+          "type": "array",
+          "description": "Bounded list of up to 1 linked customer bank account."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "customerId",
+        "fullName",
+        "phone",
+        "otpVerified",
+        "registeredAt",
+        "addresses",
+        "bankAccounts",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserWorkspaceState": {
+      "title": "UserWorkspaceState",
+      "description": "Per-user synced cart items, coupon claim status, language preference, and notification inbox.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cart": {
+          "type": "array",
+          "description": "Bounded list of up to 50 cart line items."
+        },
+        "welcomeCouponClaimed": {
+          "type": "boolean"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["lo", "th", "en", "zh"]
+        },
+        "notifications": {
+          "type": "array",
+          "description": "Bounded list of up to 50 recent notifications."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "customerId",
+        "cart",
+        "welcomeCouponClaimed",
+        "language",
+        "notifications",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderDocument": {
+      "title": "OrderDocument",
+      "description": "Customer purchase order with payment status, approval state, delivery tracking, and receipt metadata.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32
+        },
+        "orderDate": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "orderTimestamp": {
+          "type": "number"
+        },
+        "carrierId": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "province": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "village": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "branchName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "addressDetail": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "shippingBranch": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "itemsSummary": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of up to 50 purchased line items."
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "systemFee": {
+          "type": "number"
+        },
+        "shippingFee": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "cartItemKeys": {
+          "type": "array"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["bcel_one", "ldb", "jdb", "indochina"]
+        },
+        "paymentMethodLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "paymentAccountUsed": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["ລໍຖ້າຊຳລະ", "ຈ່າຍແລ້ວ", "ຍົກເລີກແລ້ວ"]
+        },
+        "paymentApprovalState": {
+          "type": "string",
+          "enum": ["waiting", "approved", "rejected"]
+        },
+        "paymentRejectedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "paymentExpiresAt": {
+          "type": "number"
+        },
+        "fulfillmentStage": {
+          "type": "string",
+          "enum": ["pending_payment", "paid", "packing", "shipping", "delivered", "cancelled"]
+        },
+        "paidAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "deliveredAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "cancelledAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "adminStatusNote": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "receiptVerifyCode": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "paymentSlipUrl": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "paymentSlipNote": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "review": {
+          "type": "object"
+        },
+        "trackingStatus": {
+          "type": "string",
+          "enum": [
+            "ຮ້ານຄ້າຮັບອໍເດີ້ແລ້ວ",
+            "ກຳລັງກຽມອໍເດີ້",
+            "ຝາກອໍເດີ້ແລ້ວ",
+            "ກຳລັງຢູ່ໃນການຈັດສົ່ງ",
+            "ອໍເດີ້ເຖິງປາຍທາງແລ້ວ"
+          ]
+        },
+        "syncedToSheet": {
+          "type": "boolean"
+        },
+        "gmailAlertSent": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "ownerUid",
+        "customerId",
+        "customerName",
+        "customerPhone",
+        "orderDate",
+        "province",
+        "shippingBranch",
+        "itemsSummary",
+        "items",
+        "subtotal",
+        "shippingFee",
+        "total",
+        "paymentMethod",
+        "paymentMethodLabel",
+        "paymentAccountUsed",
+        "paymentStatus",
+        "fulfillmentStage",
+        "trackingStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreDocument": {
+      "title": "StoreDocument",
+      "description": "Shared storefront vendor profile with logo and scheduled promotion.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "city": {
+          "type": "object"
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "promotion": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "city", "createdAt", "updatedAt"]
+    },
+    "ProductDocument": {
+      "title": "ProductDocument",
+      "description": "Shared product catalog entry synchronized across all devices.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sku": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "nameEn": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "nameTh": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "nameZh": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "enum": ["clothing", "drinkware", "audio-tech", "bags", "home-living"]
+        },
+        "categoryLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "price": {
+          "type": "number"
+        },
+        "originalPrice": {
+          "type": "number"
+        },
+        "discountPercent": {
+          "type": "number"
+        },
+        "isBuyOneGetOne": {
+          "type": "boolean"
+        },
+        "soldCount": {
+          "type": "number"
+        },
+        "collectionTags": {
+          "type": "array"
+        },
+        "stock": {
+          "type": "number"
+        },
+        "promotion": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "extraImages": {
+          "type": "array"
+        },
+        "storeId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "specs": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "variants": {
+          "type": "array"
+        },
+        "sizes": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "sku",
+        "name",
+        "nameEn",
+        "category",
+        "categoryLabel",
+        "price",
+        "stock",
+        "promotion",
+        "image",
+        "description",
+        "specs",
+        "variants",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BankSettingDocument": {
+      "title": "BankSettingDocument",
+      "description": "Single primary Admin receiving bank account and LAO QR displayed on customer checkout.",
+      "type": "object",
+      "properties": {
+        "bankId": {
+          "type": "string",
+          "enum": ["bcel_one", "ldb", "jdb", "indochina"]
+        },
+        "bankName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "accountName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "accountNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 64
+        },
+        "qrCodeImageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 350000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bankId",
+        "bankName",
+        "accountName",
+        "accountNumber",
+        "qrCodeImageUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminApprovalRequest": {
+      "title": "AdminApprovalRequest",
+      "description": "Email-verified admin registration approval request storing only salted PBKDF2 access key hashes (never plaintext passwords).",
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requesterUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tokenHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "adminId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "phoneNormalized": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 32
+        },
+        "phoneMasked": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "keyByAdminId": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "keyByPhone": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "expiresAtMs": {
+          "type": "number"
+        },
+        "approvedByEmail": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "requestId",
+        "requesterUid",
+        "tokenHash",
+        "adminId",
+        "phoneNormalized",
+        "phoneMasked",
+        "keyByAdminId",
+        "keyByPhone",
+        "status",
+        "expiresAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminAccessKey": {
+      "title": "AdminAccessKey",
+      "description": "Owner-approved cryptographic admin lookup key indexed by 256-bit PBKDF2-SHA256 hash of (identifier + password). Contains zero PII or passwords.",
+      "type": "object",
+      "properties": {
+        "keyHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "adminId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "phoneMasked": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "approvedAtMs": {
+          "type": "number"
+        },
+        "spreadsheetId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "keyHash",
+        "adminId",
+        "phoneMasked",
+        "approvedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Admin role directory controlled strictly by the bootstrapped admin."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Top-level verified user account anchor document."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "PII-isolated customer profile (phone, up to 3 saved addresses, up to 1 bank account)."
+    },
+    "/users/{userId}/state/{docId}": {
+      "schema": { "$ref": "#/entities/UserWorkspaceState" },
+      "description": "Cross-device synced customer cart, language, welcome coupon, and notifications."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderDocument" },
+      "description": "Customer purchase orders with owner-scoped reads/updates and admin approval controls."
+    },
+    "/stores/{storeId}": {
+      "schema": { "$ref": "#/entities/StoreDocument" },
+      "description": "Shared store profiles and promotions managed by Admin."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/ProductDocument" },
+      "description": "Shared product catalog items managed by Admin."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BankSettingDocument" },
+      "description": "Shared receiving bank account and LAO QR setting managed by Admin."
+    },
+    "/adminApprovalRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/AdminApprovalRequest" },
+      "description": "Pending and resolved Admin email approval requests gated strictly by requester ownership and Owner email verification."
+    },
+    "/adminAccessKeys/{keyHash}": {
+      "schema": { "$ref": "#/entities/AdminAccessKey" },
+      "description": "Owner-approved 256-bit PBKDF2 admin credential verification documents (non-listable, zero PII, writable only by bootstrapped owner)."
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Remix  Mini Shop",
+  "description": "ຮ້ານຄ້າອອນລາຍ Mini Shop ໂທນສີຟ້າອ່ອນ ພ້ອມລະບົບສະໝັກສະມາຊິກ ເລືອກສິນຄ້າ ຊຳລະເງິນ ເຊື່ອມຕໍ່ Google Sheets ແລະ ແຈ້ງເຕືອນຄຳສັ່ງຊື້ຜ່ານ Gmail",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
